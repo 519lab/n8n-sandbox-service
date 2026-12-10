@@ -25,7 +25,10 @@ export class HttpClient {
   private readonly retry: NormalizedRetryOptions;
 
   constructor(baseUrl: string, apiKey?: string, retry?: RetryOptions) {
-    const normalizedBase = baseUrl.replace(/\/+$/, "");
+    // Strip trailing slashes with a linear scan (a /\/+$/ regex is quadratic on long runs of "/").
+    let end = baseUrl.length;
+    while (end > 0 && baseUrl.charCodeAt(end - 1) === 47 /* "/" */) end--;
+    const normalizedBase = baseUrl.slice(0, end);
     if (!normalizedBase) {
       throw new Error("Sandbox service URL is not configured");
     }
