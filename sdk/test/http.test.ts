@@ -360,6 +360,30 @@ describe("HttpClient", () => {
     });
   });
 
+  describe("base URL normalization", () => {
+    it.each([
+      ["https://x", "https://x"],
+      ["https://x/", "https://x"],
+      ["https://x///", "https://x"],
+      ["https://x/a", "https://x/a"],
+      ["https://x/a/", "https://x/a"],
+    ])("turns %s into %s", (input, expected) => {
+      expect(new HttpClient(input)["instance"].defaults.baseURL).toBe(expected);
+    });
+
+    it("still rejects an empty or all-slash URL as not configured", () => {
+      expect(() => new HttpClient("")).toThrow("Sandbox service URL is not configured");
+      expect(() => new HttpClient("///")).toThrow("Sandbox service URL is not configured");
+    });
+
+    it("handles a very long run of trailing slashes quickly", () => {
+      const started = Date.now();
+      const client = new HttpClient(`https://x${"/".repeat(1_000_000)}`);
+      expect(client["instance"].defaults.baseURL).toBe("https://x");
+      expect(Date.now() - started).toBeLessThan(1_000);
+    });
+  });
+
   it("never follows a redirect, so the API key never reaches another origin", async () => {
     let targetHits = 0;
     const target = await startTestServer((_req, res) => {
