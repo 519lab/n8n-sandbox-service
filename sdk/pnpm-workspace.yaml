@@ -3,3 +3,9 @@
 # so keep it off.
 allowBuilds:
   esbuild: false
+
+# Security: force patched versions of transitive dev dependencies
+# (vite stays on 7.x; tinypool is pinned exactly by oxfmt).
+overrides:
+  vite: ^7.3.7
+  tinypool: ^2.1.2
